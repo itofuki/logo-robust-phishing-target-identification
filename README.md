@@ -72,3 +72,7 @@ cp configs/brands.example.yaml configs/brands.yaml   # 実際の会社の値に�
 試走には、Ji ら [2] が Zenodo で公開しているデータ（CC BY 4.0）を使いました。データそのものは含めていません。
 
 対象の5社は、JPCERT/CC「phishurl-list」https://github.com/JPCERTCC/phishurl-list の偽装件数から選びました。
+
+## ライセンス
+
+コードは MIT ライセンスです（`LICENSE`）。試走に使った公開データ [2] は、元の CC BY 4.0 に従います。
