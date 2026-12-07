@@ -1,0 +1,17 @@
+# 撮影
+playwright
+# 学習・推論
+torch
+torchvision
+efficientnet_pytorch
+# 画像加工（Telea 法による除去など）
+opencv-python
+pillow
+numpy
+# 評価・可視化
+scikit-learn
+pandas
+matplotlib
+grad-cam
+# 設定
+pyyaml

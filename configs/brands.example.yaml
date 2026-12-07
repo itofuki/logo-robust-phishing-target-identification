@@ -1,0 +1,162 @@
+# 対象ブランドの設定の見本（公開版）。実在の会社名・ドメイン・URL は伏せ、A〜E社としている。
+# 使うときは、このファイルを configs/brands.yaml に写して、実際の値に書き換える（brands.yaml は .gitignore 済み）。
+# pages: 各社24ページ。type: input（入力欄のある画面）/ info。fold: 0〜3（ページ単位の4分割）
+#   method: auto（robots.txt で許可されたページを scripts/capture_pages.py で撮る）/ manual（手作業で保存）
+# logo_selectors: ロゴを消す加工で消す要素（CSS セレクタ）。グループ・親会社のロゴも含めてすべて指定する
+targets:
+  - name: A社
+    key: brand_a
+    alias: A社
+    domains: ["a-brand.example"]
+    logo_selectors: ["img.site-logo"]
+    pages:
+      - {id: 01, type: info, fold: 2, method: manual, name: "ページ01", url: "https://www.a-brand.example/page01"}
+      - {id: 02, type: input, fold: 0, method: manual, name: "ページ02", url: "https://www.a-brand.example/page02"}
+      - {id: 03, type: input, fold: 1, method: manual, name: "ページ03", url: "https://www.a-brand.example/page03"}
+      - {id: 04, type: input, fold: 2, method: manual, name: "ページ04", url: "https://www.a-brand.example/page04"}
+      - {id: 05, type: input, fold: 3, method: manual, name: "ページ05", url: "https://www.a-brand.example/page05"}
+      - {id: 06, type: info, fold: 3, method: manual, name: "ページ06", url: "https://www.a-brand.example/page06"}
+      - {id: 07, type: info, fold: 0, method: manual, name: "ページ07", url: "https://www.a-brand.example/page07"}
+      - {id: 08, type: info, fold: 1, method: manual, name: "ページ08", url: "https://www.a-brand.example/page08"}
+      - {id: 09, type: info, fold: 2, method: manual, name: "ページ09", url: "https://www.a-brand.example/page09"}
+      - {id: 10, type: info, fold: 3, method: manual, name: "ページ10", url: "https://www.a-brand.example/page10"}
+      - {id: 11, type: info, fold: 0, method: manual, name: "ページ11", url: "https://www.a-brand.example/page11"}
+      - {id: 12, type: info, fold: 1, method: manual, name: "ページ12", url: "https://www.a-brand.example/page12"}
+      - {id: 13, type: info, fold: 2, method: manual, name: "ページ13", url: "https://www.a-brand.example/page13"}
+      - {id: 14, type: info, fold: 3, method: manual, name: "ページ14", url: "https://www.a-brand.example/page14"}
+      - {id: 15, type: info, fold: 0, method: manual, name: "ページ15", url: "https://www.a-brand.example/page15"}
+      - {id: 16, type: info, fold: 1, method: manual, name: "ページ16", url: "https://www.a-brand.example/page16"}
+      - {id: 17, type: info, fold: 0, method: manual, name: "ページ17", url: "https://www.a-brand.example/page17"}
+      - {id: 18, type: input, fold: 0, method: manual, name: "ページ18", url: "https://www.a-brand.example/page18"}
+      - {id: 19, type: info, fold: 1, method: manual, name: "ページ19", url: "https://www.a-brand.example/page19"}
+      - {id: 20, type: info, fold: 1, method: manual, name: "ページ20", url: "https://www.a-brand.example/page20"}
+      - {id: 21, type: info, fold: 2, method: manual, name: "ページ21", url: "https://www.a-brand.example/page21"}
+      - {id: 22, type: info, fold: 2, method: manual, name: "ページ22", url: "https://www.a-brand.example/page22"}
+      - {id: 23, type: info, fold: 3, method: manual, name: "ページ23", url: "https://www.a-brand.example/page23"}
+      - {id: 24, type: info, fold: 3, method: manual, name: "ページ24", url: "https://www.a-brand.example/page24"}
+  - name: B社
+    key: brand_b
+    alias: B社
+    domains: ["b-brand.example"]
+    logo_selectors: ["img.site-logo"]
+    pages:
+      - {id: 01, type: info, fold: 2, method: auto, name: "ページ01", url: "https://www.b-brand.example/page01"}
+      - {id: 02, type: input, fold: 0, method: manual, name: "ページ02", url: "https://www.b-brand.example/page02"}
+      - {id: 03, type: input, fold: 1, method: manual, name: "ページ03", url: "https://www.b-brand.example/page03"}
+      - {id: 04, type: input, fold: 2, method: auto, name: "ページ04", url: "https://www.b-brand.example/page04"}
+      - {id: 05, type: info, fold: 3, method: auto, name: "ページ05", url: "https://www.b-brand.example/page05"}
+      - {id: 06, type: info, fold: 0, method: auto, name: "ページ06", url: "https://www.b-brand.example/page06"}
+      - {id: 07, type: info, fold: 1, method: auto, name: "ページ07", url: "https://www.b-brand.example/page07"}
+      - {id: 08, type: info, fold: 2, method: auto, name: "ページ08", url: "https://www.b-brand.example/page08"}
+      - {id: 09, type: info, fold: 3, method: auto, name: "ページ09", url: "https://www.b-brand.example/page09"}
+      - {id: 10, type: info, fold: 0, method: auto, name: "ページ10", url: "https://www.b-brand.example/page10"}
+      - {id: 11, type: info, fold: 1, method: auto, name: "ページ11", url: "https://www.b-brand.example/page11"}
+      - {id: 12, type: info, fold: 2, method: auto, name: "ページ12", url: "https://www.b-brand.example/page12"}
+      - {id: 13, type: info, fold: 3, method: auto, name: "ページ13", url: "https://www.b-brand.example/page13"}
+      - {id: 14, type: info, fold: 0, method: auto, name: "ページ14", url: "https://www.b-brand.example/page14"}
+      - {id: 15, type: info, fold: 1, method: auto, name: "ページ15", url: "https://www.b-brand.example/page15"}
+      - {id: 16, type: info, fold: 2, method: auto, name: "ページ16", url: "https://www.b-brand.example/page16"}
+      - {id: 17, type: info, fold: 0, method: auto, name: "ページ17", url: "https://www.b-brand.example/page17"}
+      - {id: 18, type: info, fold: 0, method: auto, name: "ページ18", url: "https://www.b-brand.example/page18"}
+      - {id: 19, type: info, fold: 1, method: auto, name: "ページ19", url: "https://www.b-brand.example/page19"}
+      - {id: 20, type: info, fold: 1, method: auto, name: "ページ20", url: "https://www.b-brand.example/page20"}
+      - {id: 21, type: info, fold: 2, method: auto, name: "ページ21", url: "https://www.b-brand.example/page21"}
+      - {id: 22, type: info, fold: 3, method: auto, name: "ページ22", url: "https://www.b-brand.example/page22"}
+      - {id: 23, type: info, fold: 3, method: auto, name: "ページ23", url: "https://www.b-brand.example/page23"}
+      - {id: 24, type: info, fold: 3, method: auto, name: "ページ24", url: "https://www.b-brand.example/page24"}
+  - name: C社
+    key: brand_c
+    alias: C社
+    domains: ["c-brand.example"]
+    logo_selectors: ["img.site-logo"]
+    pages:
+      - {id: 01, type: info, fold: 2, method: auto, name: "ページ01", url: "https://www.c-brand.example/page01"}
+      - {id: 02, type: input, fold: 0, method: auto, name: "ページ02", url: "https://www.c-brand.example/page02"}
+      - {id: 03, type: input, fold: 1, method: manual, name: "ページ03", url: "https://www.c-brand.example/page03"}
+      - {id: 04, type: input, fold: 2, method: manual, name: "ページ04", url: "https://www.c-brand.example/page04"}
+      - {id: 05, type: info, fold: 3, method: auto, name: "ページ05", url: "https://www.c-brand.example/page05"}
+      - {id: 06, type: info, fold: 0, method: auto, name: "ページ06", url: "https://www.c-brand.example/page06"}
+      - {id: 07, type: info, fold: 1, method: auto, name: "ページ07", url: "https://www.c-brand.example/page07"}
+      - {id: 08, type: info, fold: 2, method: auto, name: "ページ08", url: "https://www.c-brand.example/page08"}
+      - {id: 09, type: info, fold: 3, method: auto, name: "ページ09", url: "https://www.c-brand.example/page09"}
+      - {id: 10, type: info, fold: 0, method: auto, name: "ページ10", url: "https://www.c-brand.example/page10"}
+      - {id: 11, type: info, fold: 1, method: auto, name: "ページ11", url: "https://www.c-brand.example/page11"}
+      - {id: 12, type: info, fold: 2, method: auto, name: "ページ12", url: "https://www.c-brand.example/page12"}
+      - {id: 13, type: info, fold: 3, method: auto, name: "ページ13", url: "https://www.c-brand.example/page13"}
+      - {id: 14, type: info, fold: 0, method: auto, name: "ページ14", url: "https://www.c-brand.example/page14"}
+      - {id: 15, type: info, fold: 1, method: auto, name: "ページ15", url: "https://www.c-brand.example/page15"}
+      - {id: 16, type: info, fold: 2, method: auto, name: "ページ16", url: "https://www.c-brand.example/page16"}
+      - {id: 17, type: info, fold: 0, method: auto, name: "ページ17", url: "https://www.c-brand.example/page17"}
+      - {id: 18, type: info, fold: 0, method: auto, name: "ページ18", url: "https://www.c-brand.example/page18"}
+      - {id: 19, type: info, fold: 1, method: auto, name: "ページ19", url: "https://www.c-brand.example/page19"}
+      - {id: 20, type: info, fold: 1, method: auto, name: "ページ20", url: "https://www.c-brand.example/page20"}
+      - {id: 21, type: info, fold: 2, method: auto, name: "ページ21", url: "https://www.c-brand.example/page21"}
+      - {id: 22, type: info, fold: 3, method: auto, name: "ページ22", url: "https://www.c-brand.example/page22"}
+      - {id: 23, type: info, fold: 3, method: auto, name: "ページ23", url: "https://www.c-brand.example/page23"}
+      - {id: 24, type: info, fold: 3, method: auto, name: "ページ24", url: "https://www.c-brand.example/page24"}
+  - name: D社
+    key: brand_d
+    alias: D社
+    domains: ["d-brand.example"]
+    logo_selectors: ["img.site-logo"]
+    pages:
+      - {id: 01, type: info, fold: 2, method: manual, name: "ページ01", url: "https://www.d-brand.example/page01"}
+      - {id: 02, type: input, fold: 0, method: manual, name: "ページ02", url: "https://www.d-brand.example/page02"}
+      - {id: 03, type: input, fold: 1, method: manual, name: "ページ03", url: "https://www.d-brand.example/page03"}
+      - {id: 04, type: info, fold: 3, method: manual, name: "ページ04", url: "https://www.d-brand.example/page04"}
+      - {id: 05, type: info, fold: 0, method: manual, name: "ページ05", url: "https://www.d-brand.example/page05"}
+      - {id: 06, type: info, fold: 1, method: manual, name: "ページ06", url: "https://www.d-brand.example/page06"}
+      - {id: 07, type: info, fold: 2, method: manual, name: "ページ07", url: "https://www.d-brand.example/page07"}
+      - {id: 08, type: info, fold: 3, method: manual, name: "ページ08", url: "https://www.d-brand.example/page08"}
+      - {id: 09, type: info, fold: 0, method: manual, name: "ページ09", url: "https://www.d-brand.example/page09"}
+      - {id: 10, type: info, fold: 1, method: manual, name: "ページ10", url: "https://www.d-brand.example/page10"}
+      - {id: 11, type: info, fold: 2, method: manual, name: "ページ11", url: "https://www.d-brand.example/page11"}
+      - {id: 12, type: info, fold: 3, method: manual, name: "ページ12", url: "https://www.d-brand.example/page12"}
+      - {id: 13, type: info, fold: 0, method: manual, name: "ページ13", url: "https://www.d-brand.example/page13"}
+      - {id: 14, type: info, fold: 1, method: manual, name: "ページ14", url: "https://www.d-brand.example/page14"}
+      - {id: 15, type: info, fold: 2, method: manual, name: "ページ15", url: "https://www.d-brand.example/page15"}
+      - {id: 16, type: info, fold: 3, method: manual, name: "ページ16", url: "https://www.d-brand.example/page16"}
+      - {id: 17, type: input, fold: 2, method: manual, name: "ページ17", url: "https://www.d-brand.example/page17"}
+      - {id: 18, type: info, fold: 0, method: manual, name: "ページ18", url: "https://www.d-brand.example/page18"}
+      - {id: 19, type: info, fold: 1, method: manual, name: "ページ19", url: "https://www.d-brand.example/page19"}
+      - {id: 20, type: info, fold: 1, method: manual, name: "ページ20", url: "https://www.d-brand.example/page20"}
+      - {id: 21, type: info, fold: 0, method: manual, name: "ページ21", url: "https://www.d-brand.example/page21"}
+      - {id: 22, type: info, fold: 2, method: manual, name: "ページ22", url: "https://www.d-brand.example/page22"}
+      - {id: 23, type: info, fold: 3, method: manual, name: "ページ23", url: "https://www.d-brand.example/page23"}
+      - {id: 24, type: info, fold: 3, method: manual, name: "ページ24", url: "https://www.d-brand.example/page24"}
+  - name: E社
+    key: brand_e
+    alias: E社
+    domains: ["e-brand.example"]
+    logo_selectors: ["img.site-logo"]
+    pages:
+      - {id: 01, type: info, fold: 2, method: auto, name: "ページ01", url: "https://www.e-brand.example/page01"}
+      - {id: 02, type: input, fold: 0, method: manual, name: "ページ02", url: "https://www.e-brand.example/page02"}
+      - {id: 03, type: input, fold: 1, method: manual, name: "ページ03", url: "https://www.e-brand.example/page03"}
+      - {id: 04, type: info, fold: 3, method: manual, name: "ページ04", url: "https://www.e-brand.example/page04"}
+      - {id: 05, type: info, fold: 0, method: auto, name: "ページ05", url: "https://www.e-brand.example/page05"}
+      - {id: 06, type: info, fold: 1, method: auto, name: "ページ06", url: "https://www.e-brand.example/page06"}
+      - {id: 07, type: info, fold: 2, method: auto, name: "ページ07", url: "https://www.e-brand.example/page07"}
+      - {id: 08, type: info, fold: 3, method: auto, name: "ページ08", url: "https://www.e-brand.example/page08"}
+      - {id: 09, type: info, fold: 0, method: auto, name: "ページ09", url: "https://www.e-brand.example/page09"}
+      - {id: 10, type: info, fold: 1, method: auto, name: "ページ10", url: "https://www.e-brand.example/page10"}
+      - {id: 11, type: info, fold: 2, method: auto, name: "ページ11", url: "https://www.e-brand.example/page11"}
+      - {id: 12, type: info, fold: 3, method: auto, name: "ページ12", url: "https://www.e-brand.example/page12"}
+      - {id: 13, type: info, fold: 0, method: auto, name: "ページ13", url: "https://www.e-brand.example/page13"}
+      - {id: 14, type: info, fold: 1, method: auto, name: "ページ14", url: "https://www.e-brand.example/page14"}
+      - {id: 15, type: info, fold: 2, method: auto, name: "ページ15", url: "https://www.e-brand.example/page15"}
+      - {id: 16, type: info, fold: 3, method: auto, name: "ページ16", url: "https://www.e-brand.example/page16"}
+      - {id: 17, type: info, fold: 0, method: auto, name: "ページ17", url: "https://www.e-brand.example/page17"}
+      - {id: 18, type: info, fold: 0, method: auto, name: "ページ18", url: "https://www.e-brand.example/page18"}
+      - {id: 19, type: info, fold: 1, method: auto, name: "ページ19", url: "https://www.e-brand.example/page19"}
+      - {id: 20, type: info, fold: 1, method: auto, name: "ページ20", url: "https://www.e-brand.example/page20"}
+      - {id: 21, type: info, fold: 2, method: auto, name: "ページ21", url: "https://www.e-brand.example/page21"}
+      - {id: 22, type: info, fold: 2, method: auto, name: "ページ22", url: "https://www.e-brand.example/page22"}
+      - {id: 23, type: info, fold: 3, method: auto, name: "ページ23", url: "https://www.e-brand.example/page23"}
+      - {id: 24, type: info, fold: 3, method: auto, name: "ページ24", url: "https://www.e-brand.example/page24"}
+others:
+  train: []   # 対象外のクラスに使うサイト（1回目の撮影）。data/raw/<撮影回>/other/<サイト>/ に置き、分割は data/splits/others_<撮影回>.csv（site,fold）
+  eval: []    # 対象外のクラスに使うサイト（2回目の撮影）
+
+# 実物の偽サイト画面で「対象外」として使うブランド（JPCERT/CC phishurl-list のブランド名）
+other_phishing_brands: []

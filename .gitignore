@@ -1,0 +1,41 @@
+# --- 収集データ（実在サイトの画面）は公開・再配布しない ---
+data/**
+!data/**/
+!data/**/.gitkeep
+# 分割一覧（ファイル名のみ）は再現性のため管理する
+!data/splits/*.csv
+!data/splits/*.json
+# 撮影・取得の記録（実在の URL を含むので公開しない）
+data/manifest.csv
+
+# --- 学習結果 ---
+outputs/checkpoints/**
+outputs/logs/**
+!outputs/**/.gitkeep
+*.pt
+*.pth
+*.ckpt
+
+# --- Windows からのコピーで付くファイル ---
+*:Zone.Identifier
+Thumbs.db
+~$*
+
+# --- Python / Jupyter ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# --- その他 ---
+.env
+.DS_Store
+.vscode/
+
+# --- 外部から取得した公開データ（入れ子の git リポジトリを含む）と、実在ブランドの画面を含む見本画像 ---
+data/raw/public/**/
+outputs/trial_ji_benign/examples/
+
+# --- 実在の会社の設定（configs/brands.example.yaml を写して作る。公開しない） ---
+configs/brands.yaml

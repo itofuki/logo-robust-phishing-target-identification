@@ -1,0 +1,42 @@
+{
+ "device": "cuda",
+ "brands": [
+  "CenturyLink",
+  "alibaba",
+  "amazon",
+  "aruba",
+  "cox",
+  "fifththirdbank",
+  "nedbank",
+  "postfinance",
+  "twitter",
+  "usaa"
+ ],
+ "args": {
+  "brands": 10,
+  "epochs": 3,
+  "train_per_page": 60,
+  "test_per_page": 20,
+  "seed": 0
+ },
+ "conditions": {
+  "none": {
+   "acc_with_logo": 0.975,
+   "acc_logo_removed": 0.975,
+   "seconds": 23.9,
+   "max_gpu_mem_MB": 2834
+  },
+  "logo_aware": {
+   "acc_with_logo": 0.995,
+   "acc_logo_removed": 0.995,
+   "seconds": 19.7,
+   "max_gpu_mem_MB": 2834
+  },
+  "random_erase": {
+   "acc_with_logo": 0.995,
+   "acc_logo_removed": 0.99,
+   "seconds": 18.8,
+   "max_gpu_mem_MB": 2834
+  }
+ }
+}

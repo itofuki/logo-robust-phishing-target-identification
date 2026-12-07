@@ -1,0 +1,91 @@
+# 実験条件（docs/plan/研究計画.md が正。変更したら両方を更新する）
+seeds: [0, 1, 2]
+folds: 4                            # 対象5社24ページをページ単位で4分割（1分割6ページ）。12/4 に16 → 24ページ
+
+capture:
+  # 12/4 変更：MHTML を別の幅で開き直すと崩れた（パソコン幅はほぼ白紙）ため、表示ごとに実際の画面を撮る。
+  #   自動：スマホで1回アクセスし幅だけ変えて撮る＋パソコンでもう1回アクセス（scripts/capture_pages.py）
+  #   手作業：docs/plan/手作業の撮影手順.md（案 A：3枚＋MHTML）
+  #   MHTML はロゴを消した画面を作るために保存する（同じ幅 390px で開き直す）
+  method: live_capture
+  use_views:                        # 学習・評価に使う表示（全社共通。会社ごとに画像の数が偏らないように）
+    - {view: mobile, width: 390, position: top}
+    - {view: mobile, width: 390, position: one_screen_down}
+    - {view: desktop, width: 1280, position: top}
+  mobile_widths: [414, 390, 375]    # 自動のページだけ撮る（414・375 は学習・評価に使わない）。StatCounter 2026年10月 日本のスマホ解像度上位3つ
+  mobile_positions: [top, one_screen_down]
+  desktop_widths: [1280]            # 先行研究（パソコン表示と推測）と揃えた対照条件。docs/plan/先行研究と新規性.md 8節
+  desktop_positions: [top]
+  min_interval_sec: 8
+  respect_robots_txt: true
+  login: false
+  sessions:
+    - {name: capture1, period: [2026-12-04, 2026-12-11], use: train_val}   # 12/4: 手作業の保存を加えるため 12/8 → 12/11 に延長
+    - {name: capture2, period: [2026-12-21, 2026-12-24], use: eval}
+  manifest: data/manifest.csv       # URL・日時・方法・ハッシュ値（git 管理）
+
+phishing_screenshots:
+  source: urlscan.io                # 公開スキャン結果のスクリーンショットのみ。偽サイトに接続しない
+  url_list: JPCERTCC/phishurl-list
+  pilot_size: 50                    # 12/5 までに使える画面の割合を確認
+  target_per_brand: 60              # 重複除去後
+  other_brands: 50
+  dedup: phash                      # 知覚ハッシュでキット単位にまとめる
+  use: eval_only
+  fallback: wayback_old_versions    # 使えない場合：対象5社ログイン画面の1年前・2年前
+  logo_state_labels: [present, small, degraded, absent, unusable]
+  relabel_ratio: 0.2                # 1週間後に付け直して κ 係数を報告
+
+transforms:
+  logo_size_unit: height_over_screen_width
+  scale_min: null                   # 実測後に記入
+  scale_half: null
+  eval:
+    - original
+    - scale_min
+    - scale_half
+    - remove_logo
+    - remove_logo_and_brand_text    # 学習に使わない
+    - blur                          # 学習に使わない
+    - recolor                       # 学習に使わない
+  method: css                       # transform: scale / display:none / filter
+  fallback_method: image            # 縮小・Telea 法・ぼかし・色変換
+
+model:
+  backbone: efficientnet-b0
+  pretrained: imagenet
+  num_classes: 6                    # 対象5社 + 対象外
+  reject_threshold: null            # 検証用データだけで決め、評価前に固定
+  train_conditions: [no_aug, logo_aug, random_erase]
+  # 入力の大きさ（12/4 決定）。画面の 1 CSS px を画像の 1 画素にし、縦横比を保つ。
+  #   理由：224x224 に縮めると、ロゴの高さが 5〜7 画素（スマホ）、幅が 10〜21 画素（パソコン）になり、
+  #         縮小だけでロゴが実質的に消える（自動の41ページで実測。3社のロゴの中央値）。
+  #         ロゴの有無の差を測る研究なので、縮小でロゴを消す設定は主な条件に使えない。
+  #   スマホ 780x1688 の画像は 390x844 に、パソコン 1280x800 はそのまま。学習は Google Colab Pro。
+  input:
+    main: {resize: css_px, keep_aspect: true, mobile: [390, 844], desktop: [1280, 800]}
+    # 対照条件（先行研究と揃える）：VisualPhishNet と同じく画面全体を 224x224 に縮める。
+    #   同じ画像で前処理だけ変える。予想：ロゴが潰れるため、ロゴあり・なしの差が小さくなる。
+    #   優先度は main より下。時間が足りなければ削る。docs/plan/先行研究と新規性.md 8節
+    control: {resize: square, size: [224, 224], keep_aspect: false, ref: VisualPhishNet}
+
+methods:
+  - logo_match          # ① 複数スケールのテンプレート照合＋SIFT/ORB（Phishpedia 本体は半日試行）
+  - similarity_search   # ② 追加学習なし
+  - ours                # ③ 3条件
+  - cascade             # ④ ①でロゴが見つかれば①、なければ③(logo_aug)
+
+metrics:
+  primary: macro_f1
+  others: [target_recall, other_false_positive_rate, per_transform_accuracy, per_logo_state_accuracy, latency]
+  ci: {method: bootstrap, unit: [page, kit], n: 1000, level: 0.95}
+  paired_test: [mcnemar, paired_bootstrap]
+
+# 成功基準（仮。12/4 に確定したら変えない）
+success_criteria:
+  ours_vs_logo_match_macro_f1_remove_logo: 10      # ポイント以上
+  ours_vs_similarity_macro_f1_remove_logo: 5
+  ours_vs_random_erase: significant
+  cascade_vs_logo_match_recall_real_phishing: 10
+  cascade_fpr_increase_max: 3
+  cascade_fpr_max: 5
