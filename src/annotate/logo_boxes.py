@@ -43,8 +43,12 @@ def clip(r: dict, vw: int, vh: int) -> list[float] | None:
 
 def boxes_for(browser, mhtml, view: dict, selectors: list[str]) -> tuple[list[list[int]], np.ndarray]:
     """MHTML を開き直した画面でのロゴの枠（画像の画素）と、その画面の画像を返す。"""
-    ctx = browser.new_context(viewport={"width": view["w"], "height": view["h"]}, device_scale_factor=view["dpr"],
-                              is_mobile=view["mobile"], has_touch=view["mobile"])
+    ctx = browser.new_context(
+        viewport={"width": view["w"], "height": view["h"]},
+        device_scale_factor=view["dpr"],
+        is_mobile=view["mobile"],
+        has_touch=view["mobile"],
+    )
     ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file://") else r.abort())
     try:
         page = ctx.new_page()
@@ -57,6 +61,8 @@ def boxes_for(browser, mhtml, view: dict, selectors: list[str]) -> tuple[list[li
         shot = cv2.imdecode(np.frombuffer(page.screenshot(animations="disabled"), np.uint8), cv2.IMREAD_COLOR)
     finally:
         ctx.close()
+    if shot is None:
+        raise RuntimeError("画面の画像を読めない")
     out = []
     for r in rects:
         c = clip(r, view["w"], view["h"])
@@ -64,7 +70,7 @@ def boxes_for(browser, mhtml, view: dict, selectors: list[str]) -> tuple[list[li
             out.append([round(v * view["dpr"]) for v in c])
     # 入れ子の要素（枠と中の画像）で同じ場所が重なるときは、外側だけを残す
     out.sort(key=lambda b: -(b[2] - b[0]) * (b[3] - b[1]))
-    keep = []
+    keep: list[list[int]] = []
     for b in out:
         if not any(k[0] <= b[0] and k[1] <= b[1] and k[2] >= b[2] and k[3] >= b[3] for k in keep):
             keep.append(b)
@@ -99,7 +105,9 @@ def check_sheet(session: str, result: dict, path) -> None:
         cols = []
         for vk, v in VIEWS.items():
             f = page_dir(session, brand, int(pid)) / v["file"]
-            img = cv2.imread(str(f)) if f.exists() else np.full((v["h"] * v["dpr"], v["w"] * v["dpr"], 3), 200, np.uint8)
+            img = cv2.imread(str(f)) if f.exists() else None
+            if img is None:
+                img = np.full((v["h"] * v["dpr"], v["w"] * v["dpr"], 3), 200, np.uint8)
             for b in views.get(vk, []):
                 cv2.rectangle(img, (b[0], b[1]), (b[2], b[3]), (0, 0, 255), max(3, img.shape[1] // 200))
             img = img[: img.shape[0] // 3] if vk != "d1280_top" else img[: img.shape[0] // 2]  # 上の方だけ
@@ -113,7 +121,7 @@ def check_sheet(session: str, result: dict, path) -> None:
     per_col = 20
     columns = []
     for i in range(0, len(tiles), per_col):
-        col = np.vstack([np.vstack([t, np.full((6, w, 3), 255, np.uint8)]) for t in tiles[i:i + per_col]])
+        col = np.vstack([np.vstack([t, np.full((6, w, 3), 255, np.uint8)]) for t in tiles[i : i + per_col]])
         columns.append(col)
     hmax = max(c.shape[0] for c in columns)
     sheet = np.hstack([np.vstack([c, np.full((hmax - c.shape[0], w, 3), 255, np.uint8)]) for c in columns])
@@ -124,7 +132,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--session", default="capture1")
     args = ap.parse_args()
-    result, missing, log = {}, [], []
+    result: dict[str, dict[str, list[list[int]]]] = {}
+    missing: list[str] = []
+    log: list[dict] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for b in brands():
@@ -157,6 +167,7 @@ def main() -> None:
     check_sheet(args.session, result, out.with_name(out.stem + "_check.png"))
     out.with_name(out.stem + "_log.json").write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
     from collections import Counter
+
     print("照合の結果:", dict(Counter(x["status"] for x in log)))
     for x in log:
         if x["status"] != "一致":

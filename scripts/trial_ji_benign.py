@@ -72,7 +72,7 @@ def remove_logo(img: np.ndarray, rects) -> np.ndarray:
     mask = np.zeros(img.shape[:2], np.uint8)
     for x, y, w, h in rects:
         pad = 4
-        mask[max(0, y - pad): y + h + pad, max(0, x - pad): x + w + pad] = 255
+        mask[max(0, y - pad) : y + h + pad, max(0, x - pad) : x + w + pad] = 255
     return cv2.inpaint(img, mask, 5, cv2.INPAINT_TELEA)
 
 
@@ -83,7 +83,7 @@ def random_erase_like(img: np.ndarray, rects, rng: random.Random) -> np.ndarray:
     mask = np.zeros(img.shape[:2], np.uint8)
     for _, _, w, h in rects:
         x, y = rng.randint(0, max(0, W - w)), rng.randint(0, max(0, H - h))
-        mask[y: y + h, x: x + w] = 255
+        mask[y : y + h, x : x + w] = 255
     return cv2.inpaint(out, mask, 5, cv2.INPAINT_TELEA)
 
 
@@ -93,7 +93,7 @@ def random_view(img: np.ndarray, rng: random.Random) -> np.ndarray:
     side = int(min(H, W) * rng.uniform(0.6, 1.0))
     x = rng.randint(0, W - side)
     y = rng.randint(0, max(0, min(H - side, int(H * 0.2))))
-    crop = img[y: y + side, x: x + side]
+    crop = img[y : y + side, x : x + side]
     return cv2.resize(crop, (IMG, IMG), interpolation=cv2.INTER_AREA)
 
 
@@ -115,8 +115,13 @@ class Views(Dataset):
                     src = random_erase_like(img, rects, rng)
                 self.items.append((random_view(src, rng), label))
         self.tf = transforms.Compose(
-            [transforms.ToPILImage(), *( [jitter] if jitter else [] ), transforms.ToTensor(),
-             transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
+            [
+                transforms.ToPILImage(),
+                *([jitter] if jitter else []),
+                transforms.ToTensor(),
+                transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+            ]
+        )
 
     def __len__(self):
         return len(self.items)
@@ -152,8 +157,10 @@ def save_examples(pages, outdir: Path) -> None:
         boxed = img.copy()
         for x, y, w, h in rects:
             cv2.rectangle(boxed, (x, y), (x + w, y + h), (0, 0, 255), 3)
-        row = [cv2.resize(v, (640, int(img.shape[0] * 640 / img.shape[1])))
-               for v in (boxed, remove_logo(img, rects), random_erase_like(img, rects, rng))]
+        row = [
+            cv2.resize(v, (640, int(img.shape[0] * 640 / img.shape[1])))
+            for v in (boxed, remove_logo(img, rects), random_erase_like(img, rects, rng))
+        ]
         cv2.imwrite(str(outdir / f"{p['brand']}_box_removed_randomerase.png"), np.vstack(row))
 
 
@@ -173,8 +180,9 @@ def main() -> None:
     save_examples(pages, OUT / "examples")
 
     test_logo = DataLoader(Views(pages, args.test_per_page, "none", 999, train=False), batch_size=32)
-    test_nologo = DataLoader(Views(pages, args.test_per_page, "none", 999, train=False, logo_removed=True),
-                             batch_size=32)
+    test_nologo = DataLoader(
+        Views(pages, args.test_per_page, "none", 999, train=False, logo_removed=True), batch_size=32
+    )
     results = {"device": device, "brands": [p["brand"] for p in pages], "args": vars(args), "conditions": {}}
     for cond in ("none", "logo_aware", "random_erase"):
         t0 = time.time()
@@ -182,7 +190,7 @@ def main() -> None:
         model = build_model(len(pages)).to(device)
         opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
         loss_fn = nn.CrossEntropyLoss()
-        for ep in range(args.epochs):
+        for _ep in range(args.epochs):
             model.train()
             for x, y in train:
                 opt.zero_grad()
@@ -190,10 +198,12 @@ def main() -> None:
                 loss.backward()
                 opt.step()
         acc_logo, acc_nologo = evaluate(model, test_logo, device), evaluate(model, test_nologo, device)
-        results["conditions"][cond] = {"acc_with_logo": acc_logo, "acc_logo_removed": acc_nologo,
-                                       "seconds": round(time.time() - t0, 1),
-                                       "max_gpu_mem_MB": round(torch.cuda.max_memory_allocated() / 2**20)
-                                       if device == "cuda" else None}
+        results["conditions"][cond] = {
+            "acc_with_logo": acc_logo,
+            "acc_logo_removed": acc_nologo,
+            "seconds": round(time.time() - t0, 1),
+            "max_gpu_mem_MB": round(torch.cuda.max_memory_allocated() / 2**20) if device == "cuda" else None,
+        }
         print(cond, results["conditions"][cond], flush=True)
     (OUT / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
     print("saved", OUT / "results.json")

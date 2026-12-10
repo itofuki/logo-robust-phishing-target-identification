@@ -12,19 +12,41 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
 # 学習・評価に使う3つの表示（configs/experiment.yaml の capture.use_views と同じ）
-VIEWS = {
-    "m390_top": {"file": "mobile_390_top.png", "mhtml": "page.mhtml", "w": 390, "h": 844, "dpr": 2, "scroll": 0,
-                 "mobile": True},
-    "m390_down": {"file": "mobile_390_one_screen_down.png", "mhtml": "page.mhtml", "w": 390, "h": 844, "dpr": 2,
-                  "scroll": 844, "mobile": True},
-    "d1280_top": {"file": "desktop_1280_top.png", "mhtml": "desktop_1280.mhtml", "w": 1280, "h": 800, "dpr": 1,
-                  "scroll": 0, "mobile": False},
+VIEWS: dict[str, dict[str, Any]] = {
+    "m390_top": {
+        "file": "mobile_390_top.png",
+        "mhtml": "page.mhtml",
+        "w": 390,
+        "h": 844,
+        "dpr": 2,
+        "scroll": 0,
+        "mobile": True,
+    },
+    "m390_down": {
+        "file": "mobile_390_one_screen_down.png",
+        "mhtml": "page.mhtml",
+        "w": 390,
+        "h": 844,
+        "dpr": 2,
+        "scroll": 844,
+        "mobile": True,
+    },
+    "d1280_top": {
+        "file": "desktop_1280_top.png",
+        "mhtml": "desktop_1280.mhtml",
+        "w": 1280,
+        "h": 800,
+        "dpr": 1,
+        "scroll": 0,
+        "mobile": False,
+    },
 }
 OTHER = "other"  # 対象外のクラス名
 
