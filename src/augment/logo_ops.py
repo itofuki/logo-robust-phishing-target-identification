@@ -20,7 +20,7 @@ def border_color(img: np.ndarray, box: list[int], ring: int = 4) -> np.ndarray:
     X0, Y0, X1, Y1 = max(x0 - ring, 0), max(y0 - ring, 0), min(x1 + ring, w), min(y1 + ring, h)
     outer = img[Y0:Y1, X0:X1].reshape(-1, img.shape[2]).astype(np.float32)
     mask = np.ones((Y1 - Y0, X1 - X0), bool)
-    mask[y0 - Y0:y1 - Y0, x0 - X0:x1 - X0] = False
+    mask[y0 - Y0 : y1 - Y0, x0 - X0 : x1 - X0] = False
     px = outer[mask.reshape(-1)]
     if len(px) == 0:
         px = outer
@@ -43,7 +43,7 @@ def shrink(img: np.ndarray, box: list[int], scale: float) -> np.ndarray:
     small = cv2.resize(patch, (nw, nh), interpolation=cv2.INTER_AREA)
     remove(img, box)
     oy = y0 + (bh - nh) // 2
-    img[oy:oy + nh, x0:x0 + nw] = small
+    img[oy : oy + nh, x0 : x0 + nw] = small
     return img
 
 
@@ -55,8 +55,9 @@ def apply(img: np.ndarray, box: list[int], op: str, scale: float = 0.5) -> np.nd
     raise ValueError(op)
 
 
-def random_box_like(box: list[int], shape: tuple[int, int], avoid: list[list[int]], rng: random.Random,
-                    tries: int = 50) -> list[int] | None:
+def random_box_like(
+    box: list[int], shape: tuple[int, int], avoid: list[list[int]], rng: random.Random, tries: int = 50
+) -> list[int] | None:
     """box と同じ大きさで、avoid（ロゴ）と重ならないランダムな位置の枠。"""
     h, w = shape
     bw, bh = box[2] - box[0], box[3] - box[1]
@@ -70,8 +71,14 @@ def random_box_like(box: list[int], shape: tuple[int, int], avoid: list[list[int
     return None
 
 
-def train_augment(img: np.ndarray, boxes: list[list[int]], condition: str, rng: random.Random,
-                  p: float = 0.5, scale_range: tuple[float, float] = (0.3, 0.8)) -> np.ndarray:
+def train_augment(
+    img: np.ndarray,
+    boxes: list[list[int]],
+    condition: str,
+    rng: random.Random,
+    p: float = 0.5,
+    scale_range: tuple[float, float] = (0.3, 0.8),
+) -> np.ndarray:
     """学習条件ごとの加工。logo_aug と random_erase は、操作・確率・大きさをそろえ、位置だけを変える。"""
     if condition == "no_aug" or not boxes:
         return img

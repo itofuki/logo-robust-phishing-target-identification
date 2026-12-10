@@ -37,9 +37,18 @@ def build_items(session: str, data_root: Path | None = None) -> list[dict]:
             for vk, v in VIEWS.items():
                 f = d / v["file"]
                 if f.exists():
-                    items.append({"path": str(f), "label": names.index(b["key"]), "brand": b["key"], "page": key,
-                                  "fold": p["fold"], "type": p["type"], "view": vk,
-                                  "boxes": boxes.get(key, {}).get(vk, [])})
+                    items.append(
+                        {
+                            "path": str(f),
+                            "label": names.index(b["key"]),
+                            "brand": b["key"],
+                            "page": key,
+                            "fold": p["fold"],
+                            "type": p["type"],
+                            "view": vk,
+                            "boxes": boxes.get(key, {}).get(vk, []),
+                        }
+                    )
     # 対象外：data/raw/<撮影回>/other/<サイト>/ 。分割は data/splits/others_<撮影回>.csv（site,fold）
     other_root = data_root / "raw" / session / OTHER
     split = data_root / "splits" / f"others_{session}.csv"
@@ -51,9 +60,18 @@ def build_items(session: str, data_root: Path | None = None) -> list[dict]:
             for vk, v in VIEWS.items():
                 f = d / v["file"]
                 if f.exists():
-                    items.append({"path": str(f), "label": names.index(OTHER), "brand": OTHER,
-                                  "page": f"{OTHER}/{d.name}", "fold": int(folds[d.name]), "type": "other",
-                                  "view": vk, "boxes": []})
+                    items.append(
+                        {
+                            "path": str(f),
+                            "label": names.index(OTHER),
+                            "brand": OTHER,
+                            "page": f"{OTHER}/{d.name}",
+                            "fold": int(folds[d.name]),
+                            "type": "other",
+                            "view": vk,
+                            "boxes": [],
+                        }
+                    )
     return items
 
 
@@ -66,8 +84,16 @@ def target_size(view: str, mode: str) -> tuple[int, int]:
 
 
 class ScreenDataset(Dataset):
-    def __init__(self, items: list[dict], mode: str = "main", condition: str = "no_aug", train: bool = False,
-                 eval_op: str | None = None, seed: int = 0, p: float = 0.5):
+    def __init__(
+        self,
+        items: list[dict],
+        mode: str = "main",
+        condition: str = "no_aug",
+        train: bool = False,
+        eval_op: str | None = None,
+        seed: int = 0,
+        p: float = 0.5,
+    ):
         self.items, self.mode, self.condition, self.train = items, mode, condition, train
         self.eval_op, self.p = eval_op, p
         self.rng = random.Random(seed)
@@ -117,7 +143,7 @@ class SizeGroupedBatchSampler(Sampler):
             if self.shuffle:
                 self.rng.shuffle(idx)
             bs = max(1, self.batch_pixels // (w * h))
-            out += [idx[k:k + bs] for k in range(0, len(idx), bs)]
+            out += [idx[k : k + bs] for k in range(0, len(idx), bs)]
         if self.shuffle:
             self.rng.shuffle(out)
         return out
